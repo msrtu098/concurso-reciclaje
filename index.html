@@ -232,7 +232,7 @@ const db = getFirestore(fbApp);
 
   const ADMIN_PIN = "RECICLA2026";
 
-  // ---------- Course data ----------
+  
   function buildCourses(){
     const list = [];
     ['1','2','3'].forEach(year=>{
@@ -261,7 +261,7 @@ const db = getFirestore(fbApp);
   cursoSelect.appendChild(optgroup('Ciclo Básico', COURSES.filter(c=>c.group==='basico')));
   cursoSelect.appendChild(optgroup('Ciclo Superior', COURSES.filter(c=>c.group==='superior')));
 
-  // ---------- Admin gate (in-memory only, resets on reload) ----------
+  
   let isAdmin = false;
   const lockPanel = document.getElementById('lock-panel');
   const entryPanel = document.getElementById('entry-panel');
@@ -292,7 +292,7 @@ const db = getFirestore(fbApp);
     else { lockPanel.scrollIntoView({behavior:'smooth', block:'center'}); pinInput.focus(); }
   });
 
-  // ---------- Countdown ----------
+  
   function updateCountdown(){
     const start = new Date('2026-08-24T00:00:00');
     const end = new Date('2026-09-24T23:59:59');
@@ -314,7 +314,7 @@ const db = getFirestore(fbApp);
   updateCountdown();
   setInterval(updateCountdown, 60000);
 
-  // ---------- Storage helpers (Firestore) ----------
+  
   async function getCourseData(courseId){
     try{
       const ref = doc(db, "cursos", courseId);
@@ -336,7 +336,7 @@ const db = getFirestore(fbApp);
     }));
   }
 
-  // ---------- Render leaderboard ----------
+  
   let currentFilter = 'todos';
   let openHistoryId = null;
   const board = document.getElementById('board');
@@ -478,7 +478,7 @@ const db = getFirestore(fbApp);
     });
   });
 
-  // ---------- Submit form ----------
+  
   const submitBtn = document.getElementById('submit-btn');
   const msg = document.getElementById('form-msg');
 
@@ -524,7 +524,7 @@ const db = getFirestore(fbApp);
     }
   });
 
-  // ---------- Init ----------
+  
   setAdminUI();
   refresh();
 
