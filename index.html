@@ -179,6 +179,16 @@
     </div>
   </section>
 
+  <section id="admin-log-section" style="display:none;">
+    <div class="section-head">
+      <h2>Registro completo</h2>
+      <span class="tag">Solo organizadores</span>
+    </div>
+    <div class="board" id="admin-log">
+      <div class="empty-row">Cargando...</div>
+    </div>
+  </section>
+
   <section>
     <div class="section-head">
       <h2>Ranking general</h2>
@@ -262,8 +272,10 @@ const db = getFirestore(fbApp);
   function setAdminUI(){
     lockPanel.style.display = isAdmin ? 'none' : 'block';
     entryPanel.style.display = isAdmin ? 'block' : 'none';
+    document.getElementById('admin-log-section').style.display = isAdmin ? 'block' : 'none';
     adminToggle.classList.toggle('active', isAdmin);
     adminToggle.textContent = isAdmin ? '🔓 Organizador activo' : '🔒 Modo organizador';
+    if(isAdmin) renderAdminLog(lastData);
   }
   document.getElementById('pin-submit').addEventListener('click', ()=>{
     if(pinInput.value === ADMIN_PIN){
@@ -415,11 +427,46 @@ const db = getFirestore(fbApp);
     document.getElementById('gauge-leader').textContent = (leader && (leader.pet+leader.alu)>0) ? leader.name : '—';
   }
 
+  function renderAdminLog(data){
+    const log = document.getElementById('admin-log');
+    if(!log) return;
+    const flat = [];
+    data.forEach(c=>{
+      (c.entries||[]).forEach(e=>{
+        flat.push({ course: c.name, group: c.group, date: e.date, pet: e.pet, alu: e.alu });
+      });
+    });
+    flat.sort((a,b)=> new Date(b.date) - new Date(a.date));
+
+    if(flat.length===0){
+      log.innerHTML = '<div class="empty-row">Todavía no hay cargas registradas.</div>';
+      return;
+    }
+
+    log.innerHTML = flat.map(e=>{
+      const d = new Date(e.date);
+      const dateStr = d.toLocaleDateString('es-AR', {day:'2-digit', month:'2-digit'}) + ' ' + d.toLocaleTimeString('es-AR', {hour:'2-digit', minute:'2-digit'});
+      return `
+        <div class="row" style="padding:10px 16px;">
+          <div class="row-main" style="grid-template-columns: 90px 1fr 140px;">
+            <div class="rank mono" style="font-size:12px;">${dateStr}</div>
+            <div class="course-name" style="cursor:default;">${e.course} <span class="grp">${e.group==='basico'?'Básico':'Superior'}</span></div>
+            <div class="totals">
+              <div class="n mono" style="font-size:14px;">PET ${fmt(e.pet)} · Alu ${fmt(e.alu)}</div>
+              <div class="l">kg</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
   let lastData = [];
   async function refresh(){
     lastData = await loadAll();
     renderBoard(lastData);
     updateHeroStats(lastData);
+    if(isAdmin) renderAdminLog(lastData);
   }
 
   document.querySelectorAll('.tab').forEach(tab=>{
